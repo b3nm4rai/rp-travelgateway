@@ -1,0 +1,20 @@
+[Unit]
+Description=Travel route monitoring and recovery
+After=NetworkManager.service travel-guard.service travel-vpn.service
+Requires=travel-guard.service
+Wants=NetworkManager.service
+[Service]
+WorkingDirectory=/opt/travel-gateway
+ExecStart=/usr/bin/python3 -B watch.py
+Restart=always
+RestartSec=10
+UMask=0077
+Environment=PATH=/usr/sbin:/usr/bin:/sbin:/bin
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=full
+ReadWritePaths=/etc/travel-gateway/network
+ProtectKernelTunables=yes
+PrivateTmp=yes
+[Install]
+WantedBy=multi-user.target

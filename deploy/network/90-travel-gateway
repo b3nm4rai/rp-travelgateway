@@ -1,0 +1,11 @@
+#!/bin/sh
+if [ "$1" = br-travel ] && [ "$2" = up ]; then touch /run/travel-dhcp-ready; fi
+case "$2" in
+ up|down|dhcp4-change|reapply)
+    case "$1" in
+      eth*|en*|usb*|wl*|br-travel) /usr/bin/python3 -B /opt/travel-gateway/lan.py publish ;;
+    esac
+    case "$1" in
+      eth*|en*|usb*|ww*|wl*|br-travel) /usr/bin/python3 -B /opt/travel-gateway/uplink.py ;;
+    esac ;;
+esac

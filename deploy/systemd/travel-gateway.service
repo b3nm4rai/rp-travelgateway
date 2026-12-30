@@ -1,0 +1,28 @@
+[Unit]
+Description=Travel gateway HTTPS console
+After=travel-control.service travel-guard.service
+Requires=travel-guard.service
+Wants=travel-control.service
+[Service]
+User=travel-web
+Group=travel-web
+WorkingDirectory=/opt/travel-gateway
+ExecStart=/usr/bin/gunicorn --workers 1 --threads 4 --timeout 50 --bind 0.0.0.0:8443 --certfile /etc/travel-gateway/tls.crt --keyfile /etc/travel-gateway/tls.key app:app
+Restart=always
+RestartSec=3
+Environment=PYTHONDONTWRITEBYTECODE=1
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+LockPersonality=yes
+UMask=0077
+[Install]
+WantedBy=multi-user.target

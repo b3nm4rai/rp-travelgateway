@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102f39"><meta name="color-scheme" content="light dark"><title>Travel Gateway</title><link rel="stylesheet" href="/ui.css"><script defer src="/ui.js"></script><script defer src="/extras.js"></script></head>
+<body><header><div class="wrap bar"><div class="brand"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M3 11Q16 0 29 11M8 16Q16 9 24 16M13 21Q16 18 19 21"/><circle cx="16" cy="26" r="1"/></svg>Travel Gateway</div><div class="actions"><button type="button" class="ghost icon" id="theme" title="Switch appearance" aria-label="Switch appearance">◐</button><button hidden id="logout" class="ghost">Sign out</button></div></div></header>
+<main class="wrap">
+<form hidden id="login" class="card narrow"><span class="overline">Private console</span><h1>Sign in</h1><p>Use your administrator password.</p><input hidden type="text" autocomplete="username" value="admin">
+<label>Administrator password<input type="password" id="admin" required autocomplete="current-password"></label>
+<label hidden id="factorLabel">Authenticator or recovery code<input id="loginCode" maxlength="24" autocomplete="one-time-code"></label><button>Sign in</button><p role="alert" id="loginError"></p></form>
+<div hidden id="console">
+<nav aria-label="Administration">
+<button data-page="home" data-icon="home">Home</button>
+<button data-page="uplink" data-icon="uplink">Uplink</button>
+<button data-page="wifi" data-icon="wifi">Wi-Fi</button>
+<button data-page="lan" data-icon="lan">LAN</button>
+<button data-page="vpn" data-icon="vpn">VPN</button>
+<button data-page="firewall" data-icon="shield">Firewall</button>
+<button data-page="settings" data-icon="tools">Settings</button>
+</nav>
+<div id="hardwareNotice" hidden role="alert"><strong id="missingTitle"></strong><p id="missingDetail"></p><button class="ghost small" id="reviewHardware">Review interfaces</button></div>
+<p id="lost" hidden role="alert"></p><p id="alert" hidden role="alert"></p><p id="message" hidden role="status"></p>
+<div id="pending" class="card" hidden><h2>Verify this connection</h2><p id="remaining"></p>
+<button id="keep">Keep LAN settings</button> <button class="ghost" id="undo">Revert</button></div>
+<section id="home">
+<div class="hero">
+<div class="bar"><span id="badge">UPLINK</span><span id="fresh"></span></div>
+<h1 id="state">Checking connection…</h1><p id="summary"></p>
+<div class="actions"><a id="portal" href="http://neverssl.com/" target="_blank" rel="noopener noreferrer">Open portal ↗</a>
+<button id="choose">Find Wi-Fi</button><button id="check">Check now</button><button id="reconnect">Reconnect</button></div>
+<div class="path"><div><small>Uplink</small><strong id="routeWan"></strong></div><div><small>WireGuard</small><strong id="routeVpn"></strong></div><div><small>Private Wi-Fi</small><strong id="routeLan"></strong></div></div>
+</div>
+<article class="card slim"><div class="bar"><div><span class="overline">Internet source</span><h2 id="sourceNow">Checking…</h2></div><button id="manageRoute" class="ghost small">Priorities →</button></div><div id="routeStrip"></div></article>
+<p hidden id="limitNotice" class="card warn">Trip limit reached. Edit Trip data to raise the limit or resume service.</p><p id="vpnNotice" hidden></p><p id="powerAlert" hidden></p>
+<div class="columns"><article class="card"><h2>Wireless uplink</h2><dl id="up"></dl></article><article class="card"><h2>Gateway</h2><dl id="down"></dl></article></div>
+<div class="columns">
+<article class="card"><div class="bar"><h2>Trip data</h2><button class="ghost small" id="meterEdit">Edit</button></div>
+<strong id="total" class="metric"></strong><p id="period"></p><progress id="progress" max="100" value="0" hidden></progress><p id="budgetText"></p><dl id="transfer"></dl>
+<form hidden id="meterForm"><label>Reminder in MB · 0 turns it off<input type="number" id="budget" min="0" max="10000000" required></label>
+<label class="check"><input id="stopData" type="checkbox"> Pause client internet when reached</label><p>Counts traffic in both directions. Optional pause checks about every five seconds and may overshoot. Local admin remains available. Zero disables the limit.</p><div class="actions"><button>Save</button><button type="button" id="resetTrip" class="ghost">Reset trip</button></div></form></article>
+<article class="card"><div class="bar"><h2>Connected devices</h2><span class="tag" id="clientCount"></span></div><div id="clients"></div><button class="ghost small spaced" id="manageClients">Manage devices</button> <button class="ghost small" id="seeLeases">View DHCP leases</button></article></div>
+</section>
+<section hidden id="wifi"><h1>Private Wi-Fi</h1>
+<form id="access" class="card">
+<h2>Wi-Fi access point</h2><p id="apStatus"></p>
+<label class="check"><input id="apEnabled" type="checkbox"> Broadcast a private Wi-Fi network</label>
+<label class="check"><input type="checkbox" id="apIsolate"> Ask the AP to isolate Wi-Fi clients</label>
+<p>Driver support varies. This does not isolate wired clients or restrict gateway access.</p>
+<label>Access point adapter<select id="apAdapter" required></select></label><p class="radioAddress" id="apMac"></p>
+<div class="columns"><label>Network name<input id="apName" maxlength="32" required></label>
+<label>2.4 GHz channel<select id="apChannel"><option>1</option><option>6</option><option>11</option></select></label></div>
+<label>New WPA2 password<input type="password" id="apPassword" minlength="8" maxlength="63" autocomplete="new-password" placeholder="Leave blank to keep the current password"></label>
+<p>Uplink handles hotel networks and saved connections. To swap roles, disable this AP first and choose the other adapter on Uplink. Keep Ethernet access while switching.</p>
+<button id="apApply">Apply access point</button></form>
+<article class="card"><h2>Share private Wi-Fi</h2><p>Create a temporary QR code using the password you enter here. The saved password stays private.</p><form id="qrForm"><label>Current private Wi-Fi password<input type="password" id="qrPass" autocomplete="off" minlength="8" maxlength="63" required></label><button>Show QR for one minute</button></form>
+<div hidden id="qrDisplay"><img id="qrImage" alt="Wi-Fi join code"><button id="hideQr" class="ghost">Hide now</button></div></article>
+</section>
+<section hidden id="lan"><h1>LAN settings</h1>
+<form id="wired" class="card"><h2>Ethernet port</h2><p id="ethStatus"></p>
+<label>On boot or cable connection<select id="ethMode"><option value="auto">Automatic · DHCP first, then travel LAN</option><option value="dhcp">DHCP client only</option><option value="lan">Travel LAN · check for another server first</option></select></label>
+<label id="waitLabel">DHCP wait in seconds<input id="ethWait" type="number" min="8" max="90" required></label>
+<p id="ethHint"></p><button id="ethApply">Save Ethernet settings</button></form>
+<form id="subnetForm" class="card"><h2>Travel bridge</h2>
+<label>Gateway and prefix<input id="cidr" required></label>
+<div class="columns"><label>First DHCP address<input id="start" required></label><label>Last DHCP address<input id="end" required></label></div>
+<p id="lanHint"></p><div class="actions"><button id="apply">Apply changes</button><button type="button" class="ghost" id="suggest">Suggest free subnet</button></div></form>
+<article class="card"><h2>DHCP leases</h2><div id="leases"></div></article></section>
+<section hidden id="vpn"><h1>WireGuard VPN</h1>
+<article class="card"><div class="bar"><h2 id="vpnName">Travel tunnel</h2><span class="tag" id="vpnState"></span></div>
+<p id="vpnHelp"></p><dl id="vpnInfo"></dl><div class="actions spaced"><button id="vpnToggle">Connect VPN</button><button id="vpnDelete" class="ghost">Remove profile</button></div></article>
+<article class="card"><h2>Saved tunnels</h2><div id="vpnList"></div><p class="spaced">Choose a profile while disconnected. To connect after a successful internet check, enable automatic VPN under Uplink → Priorities.</p><button class="ghost small" id="vpnRoutes">Uplink priorities →</button></article>
+<form class="card" id="importVpn"><h2 id="importTitle">Import a profile</h2>
+<p>Select a WireGuard configuration from your provider. Its private key stays on the Pi and in your original file. Importing leaves the tunnel off.</p>
+<label>WireGuard file<input type="file" id="vpnFile" accept=".conf,.txt,text/plain" required></label>
+<label>Profile name<input id="vpnLabel" autocomplete="off" maxlength="48" placeholder="My VPN"></label>
+<label>VPN DNS override · optional<input id="vpnDNS" placeholder="Use DNS from file" maxlength="64" autocomplete="off"></label>
+<p>One peer, an IPv4 address, IPv4 DNS and AllowedIPs 0.0.0.0/0 are required. Scripts and split tunnels are rejected.</p><button id="importButton">Import securely</button></form>
+<article class="card"><h2>When the tunnel is on</h2><p>Travel clients use WireGuard unless explicitly marked Direct. If the peer stops responding, protected devices lose internet access. You can still manage the gateway locally.</p><p>The Pi itself uses the regular network for connectivity checks, endpoint lookup and administration. Sign in to hotel portals before turning on the VPN.</p></article></section>
+<section hidden id="firewall"><h1>Admin firewall</h1>
+<article class="card"><div class="bar"><h2>Current session</h2><span class="tag">HTTPS</span></div>
+<dl id="here"></dl><div id="endpoints"></div></article>
+<form class="card" id="webForm"><h2>Allow web administration</h2>
+<p>HTTPS listens on port 8443. Uplink interfaces stay blocked. Allow only trusted networks.</p>
+<label class="switch">Private Wi-Fi <input id="allowWifi" type="checkbox" role="switch"></label>
+<label class="switch">Bridged Ethernet <input id="allowCable" type="checkbox" role="switch"></label>
+<label>Separate Ethernet connection<select id="allowEth"><option value="local">All directly connected IPv4 networks</option><option value="trusted">Trusted home subnet only</option><option value="off">Blocked</option></select></label>
+<dl id="locked"></dl>
+<label class="spaced">Allowed clients · optional<textarea id="allowIPs" rows="2" placeholder="All local clients" maxlength="250"></textarea></label>
+<p>Enter up to eight IPv4 addresses or network prefixes, separated by commas. Leave blank for everyone on enabled local networks. A device’s address may change.</p>
+<div class="actions"><button id="onlyMe" class="ghost small" type="button">Use this client IP</button><button type="button" class="ghost small" id="defaults">Restore defaults</button></div>
+<h2 class="spaced">New SSH sessions</h2><label class="switch">Private travel LAN<input id="sshLan" type="checkbox" role="switch"></label><label class="switch">Trusted home Ethernet<input id="sshHome" type="checkbox" role="switch"></label>
+<p>Existing SSH sessions stay connected. Blocking both options leaves local console recovery.</p>
+<p class="spaced" id="policyWarning">After applying, confirm from a working connection within two minutes. Otherwise your previous policy returns automatically.</p>
+<button id="applyWeb">Test access rules</button></form>
+<article class="card"><h2>Recovery access</h2><p>Loopback stays available through the SSH tunnel. The wireless uplink and VPN interface are always blocked, including access to the Pi’s other addresses.</p>
+<details><summary>Verify the local certificate</summary><p>SHA-256 fingerprint</p><code id="fingerprint"></code></details></article></section>
+<section hidden id="uplink"><h1>Uplink</h1>
+<div class="subnav" role="group" aria-label="Uplink controls"><button id="showConnect">Connect</button><button id="showPriorities">Priorities</button><button id="showHealth">Health</button></div>
+<div id="connectPanel"><p id="adapterHint"></p><div id="currentWifi" class="card" hidden><div class="bar"><div><span class="overline">Connected uplink</span><h2 id="currentName"></h2></div><button class="ghost" id="disconnect">Disconnect</button></div><p id="currentMeta"></p></div><article class="card"><label>Wireless adapter<select id="adapter"></select></label><p class="radioAddress" id="adapterMac"></p>
+<div class="actions"><button id="scan">Scan networks</button><button class="ghost" id="manual">Hidden network</button></div><label hidden id="searchBox">Filter by network name<input type="search" id="filter" placeholder="Search nearby Wi-Fi" autocomplete="off"></label><p id="scanStatus" role="status"></p><div id="networks"></div></article>
+<article class="card"><h2>Saved networks</h2><div id="saved"></div></article></div>
+<div id="healthPanel" hidden><article class="card"><h2>Connection health</h2><dl id="connectionHealth"></dl><div id="routeRows"></div></article>
+</div>
+<div id="prioritiesPanel" hidden><form class="card" id="routeForm"><h2>Uplink priority</h2>
+<p>Choose interfaces in order. Wi-Fi choices follow each adapter’s permanent hardware address.</p>
+<div class="columns"><label>First choice<select id="first"></select></label><label>Second choice<select id="second"></select></label></div>
+<div class="columns"><label>Third choice<select id="third"></select></label><label>Fourth choice<select id="fourth"></select></label></div>
+<p id="reservedNote"></p><button class="ghost small" type="button" id="editPrivate">Manage private Wi-Fi →</button>
+<details class="spaced"><summary>Start from a travel profile</summary><p>Choose a starting point, then review the settings before testing.</p>
+<div class="presets" id="presets"></div></details>
+<p id="routeHint"></p><p id="wanWarning" class="warn"></p>
+<label class="switch">Switch after three failed checks<input type="checkbox" role="switch" id="failover"></label>
+<label class="switch">Recover inactive radios and bridge<input type="checkbox" role="switch" id="watch"></label>
+<label class="switch">Connect VPN after internet check<input type="checkbox" role="switch" id="autoVpn"></label>
+<p id="autoNote">Automatic VPN allows direct traffic before connection. For continuous protection, leave WireGuard enabled.</p>
+<div class="actions"><button type="button" class="ghost small" id="dnsAuto">Automatic DNS</button><button type="button" class="ghost small" id="dnsAds">AdGuard · ads and trackers</button><button type="button" class="ghost small" id="dnsFamily">AdGuard · family</button></div><p class="spaced">AdGuard presets send ordinary DNS queries to a third party. They can interfere with hotel sign-in and do not filter apps using their own DNS.</p><label>Custom IPv4 DNS servers<input id="customDns" maxlength="60" placeholder="Use the network’s DNS"></label><p>Up to three addresses separated by commas. Use automatic DNS during hotel login. WireGuard overrides these servers when enabled.</p>
+<button id="applyRoute">Test for two minutes</button></form>
+<article class="card"><h2>My presets</h2><p>Save uplink priorities, DNS, recovery and automatic VPN options in this browser. Profiles contain no network passwords or VPN keys.</p>
+<div id="myProfiles"></div><form id="presetForm"><label>Profile name<input id="presetName" maxlength="32" required></label><button>Save current form</button></form>
+<details><summary>Encrypted export and import</summary><p>Use a passphrase of at least 12 characters. Import adds saved presets for review. It leaves the live gateway unchanged.</p>
+<label>Archive passphrase<input type="password" id="archivePass" autocomplete="new-password" maxlength="128"></label>
+<button id="exportProfiles" class="ghost">Download encrypted presets</button>
+<label class="spaced">Select encrypted file<input type="file" id="importProfiles" accept=".tg"></label><p id="archiveMessage" role="status"></p></details></article>
+</div></section>
+<section hidden id="devices"><div class="bar"><h1>Travel devices</h1><button id="backClients" class="ghost small">← Home</button></div>
+<article class="card"><div class="bar"><h2>Client controls</h2><button class="ghost small" id="addClient">Add device</button></div><div id="deviceRows"></div>
+<p class="spaced">Totals cover routed IPv4 traffic since the device list or rules last changed. Clients can change hardware addresses. Limits do not isolate devices from each other.</p><p id="dhcpNotice"></p></article></section>
+<section hidden id="diag"><button id="backTools" class="ghost small">← Settings</button><h1>Diagnostics</h1><article class="card"><p>Test travel DNS and the wireless uplink. The report includes IP addresses and device identifiers.</p><div class="actions"><button id="tests">Run tests</button><button class="ghost" disabled id="copyReport">Copy</button><button class="ghost" id="download" disabled>Download report</button></div>
+<pre id="report"></pre></article></section>
+<section hidden id="settings"><h1>Settings</h1>
+<form class="card" id="timeoutForm"><h2>Administrator session</h2><label>Sign out after<select id="minutes"><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60" selected>1 hour</option></select></label><p>Applies to all administrators from the time they sign in. A shorter interval may end your current session.</p><button>Save sign-out time</button></form><article class="card"><h2>Device health</h2><dl id="health"></dl><p id="healthHint" class="spaced"></p><button id="diagnose">Network diagnostics</button></article><article class="card"><h2>Recovery access point</h2><p>Restore tg1 on the integrated adapter using channel 1 and your existing private password. This restarts the AP, keeps its isolation preference and needs confirmation within five minutes. Switch the uplink off that radio first.</p><button id="rescueAp" class="ghost">Test recovery AP</button></article>
+<article class="card"><h2>Connection tools</h2>
+<div class="actions"><button id="speed">Test speed</button><button id="repair" class="ghost">Refresh routing</button></div><p class="spaced">The speed test uses the selected physical uplink outside the VPN. It sends 0.5 MB of empty data to Cloudflare and downloads 2 MB. Ping tests use 1.1.1.1.</p><dl id="speeds"></dl></article>
+<article class="card"><h2>Recent events</h2><div id="history"></div></article>
+<article class="card"><details><summary>Change administrator password</summary><form id="passwordForm" class="spaced">
+<label>Current password<input type="password" id="oldPw" autocomplete="current-password" required></label>
+<label>New password<input type="password" id="newPw" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+<label>Repeat new password<input type="password" id="repeatPw" required autocomplete="new-password"></label>
+<button>Change and sign out</button></form></details></article>
+<article class="card"><details id="factorSettings"><summary>Two-factor login</summary>
+<p id="factorHelp" class="spaced"></p><p>Authenticator codes require a correct Pi clock. Keep recovery codes offline for trips with no time sync.</p>
+<form id="factorForm"><label>Current administrator password<input id="factorPw" type="password" required autocomplete="current-password"></label>
+<label id="removeFactorCode" hidden>Authenticator or recovery code<input id="factorDisable" autocomplete="one-time-code" maxlength="24"></label>
+<button id="factorAction">Set up authenticator</button></form>
+<form hidden id="factorEnroll"><p>Scan with your authenticator app. Setup expires in five minutes.</p>
+<img alt="Authenticator setup" id="factorImage"><details><summary>Manual setup key</summary><code id="factorSeed"></code></details>
+<p class="spaced">Save these six single-use recovery codes privately before continuing.</p><pre id="factorRecovery"></pre>
+<label class="check"><input id="codesSaved" type="checkbox" required> I saved my recovery codes</label>
+<label>Six-digit code<input id="factorVerify" required pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code"></label>
+<div class="actions"><button>Verify and sign out</button><button type="button" class="ghost" id="factorCancel">Cancel</button></div></form><p id="factorError" role="alert"></p></details></article>
+<article class="card"><h2>Travel help</h2>
+<details><summary>The hotel Wi-Fi is missing</summary>
+<p>Open Uplink → Connect and scan again. These two adapters use 2.4 GHz. Ask the hotel about a 2.4 GHz network if only 5 GHz is available. For a hidden network, enter the exact name and security mode.</p></details>
+<details><summary>The sign-in page won’t open</summary>
+<p>Connect your browser device to the private travel LAN and stay connected even if it reports no internet. Leave WireGuard off until the hotel accepts your login. Close other apps before turning the VPN off, since traffic then goes directly over hotel Wi-Fi.</p>
+<p>On Home, tap Open portal. If needed, use <a href="http://neverssl.com/" target="_blank" rel="noopener noreferrer">an ordinary HTTP page</a> from that device. Never enter your gateway password on the hotel site. Check with staff if the hotel page gives a certificate warning.</p>
+<p>After login, tap Check now. Reconnect your VPN if you use one.</p></details>
+<details><summary>A wired device gets no address</summary>
+<p>Allow 30 seconds for cable detection, then renew the client’s lease. In LAN, check that Ethernet is bridged. A separate router must use access point mode with DHCP disabled. Unplug and reattach the cable after changing its mode.</p></details>
+<details><summary>The VPN has no handshake</summary>
+<p>Confirm hotel sign-in and the Pi clock first. Check the endpoint, provider DNS and file validity. Some guest networks block UDP. Direct fallback is blocked while WireGuard is enabled.</p></details>
+<details><summary>Before leaving a hotel</summary>
+<p>In Uplink → Connect, forget the hotel network or stop auto-join. Save any diagnostics you need, then shut down the Pi before unplugging it.</p></details>
+</article><article class="card"><dl id="versions"></dl></article><article class="card"><h2>Power and networking</h2><p id="systemHint"></p><div class="actions"><button data-op="restart">Restart networking</button><button data-op="reboot">Reboot</button><button class="danger" data-op="poweroff">Shut down</button></div></article></section>
+</div></main>
+<dialog id="clientDialog"><form id="clientForm"><h2>Device settings</h2>
+<label>Hardware address<input id="deviceMac" required maxlength="17" placeholder="aa:bb:cc:dd:ee:ff"></label>
+<label>Friendly name<input id="deviceName" maxlength="48"></label>
+<label>Internet access<select id="deviceMode"><option value="normal">Follow gateway</option><option value="pause">Pause internet</option><option value="vpn">VPN only</option><option value="direct">Direct · exclude from VPN</option></select></label>
+<p>Direct devices can use the uplink even during VPN failure. Gateway DNS still follows VPN settings. These rules identify devices by hardware address, which can change or be imitated.</p><label>Rate per direction in KB/s<input type="number" id="deviceRate" min="0" max="100000" required></label>
+<p>Zero means unlimited. The rate cap drops excess packets. Download control uses the device’s DHCP address.</p>
+<label>Reserved IPv4 address<input id="deviceIp" placeholder="Automatic" maxlength="15"></label>
+<p>Renew DHCP on this device after changing the reservation.</p>
+<div class="actions"><button>Save</button><button type="button" class="ghost" id="closeDevice">Cancel</button><button class="danger" type="button" id="removeDevice">Clear rules</button></div>
+</form></dialog>
+<dialog id="join"><form id="joinForm"><h2>Connect to Wi-Fi</h2><p id="choice"></p>
+<label>SSID<input id="ssid" required maxlength="32" autocomplete="off"></label>
+<label>Security<select id="mode"><option>Open</option><option>OWE</option><option>OWE transition</option><option>WPA2</option><option>WPA3</option><option>WPA2/WPA3</option></select></label>
+<label id="passLabel">Network password<input type="password" id="pass" autocomplete="new-password" maxlength="64"></label>
+<label>Wi-Fi hardware address<select id="privacy"><option value="permanent">Device address</option><option value="stable-ssid">Private per network</option><option value="random">Random on each join</option></select></label><p>Some hotels require a new login when your address changes. Driver support varies.</p>
+<label class="check"><input type="checkbox" id="hidden"> Hidden SSID</label>
+<label class="check"><input type="checkbox" id="joinAuto" checked> Reconnect automatically</label><label>Stop auto-join after<select id="expiry"><option value="0">No time limit</option><option value="1">24 hours</option><option value="3">3 days</option><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label><p id="joinWarning"></p><p>Connecting replaces the connection on this adapter. Protected open networks still require you to verify the portal yourself.</p>
+<div class="actions"><button>Connect</button><button type="button" class="ghost" id="cancel">Cancel</button></div></form></dialog>
+</body></html>

@@ -1,0 +1,22 @@
+[Unit]
+Description=Travel client WireGuard tunnel
+After=NetworkManager.service travel-guard.service
+Requires=travel-guard.service
+Wants=NetworkManager.service
+[Service]
+Type=simple
+RemainAfterExit=yes
+WorkingDirectory=/opt/travel-gateway
+ExecStart=/usr/bin/python3 -B tunnel.py
+ExecStopPost=/usr/bin/python3 -B tunnel.py stop
+Restart=on-failure
+RestartSec=5
+UMask=0077
+Environment=PATH=/usr/sbin:/usr/bin:/sbin:/bin
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=full
+ProtectKernelTunables=yes
+PrivateTmp=yes
+[Install]
+WantedBy=multi-user.target

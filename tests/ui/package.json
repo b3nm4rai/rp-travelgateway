@@ -1,0 +1,10 @@
+{
+  "name": "travel-qa",
+  "private": true,
+  "scripts": {
+    "test": "node tabs.cjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}
